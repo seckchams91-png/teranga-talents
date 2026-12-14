@@ -1,0 +1,21 @@
+# /etc/caddy/Caddyfile — certificat HTTPS Let's Encrypt automatique.
+# Seules les API Supabase sont publiques. Studio (tableau de bord) reste
+# accessible uniquement par tunnel SSH (voir README).
+api.ttalent.pro {
+	encode zstd gzip
+
+	@api path /auth/v1/* /rest/v1/* /storage/v1/* /realtime/v1/* /graphql/v1/* /functions/v1/*
+	handle @api {
+		reverse_proxy 127.0.0.1:8000
+	}
+
+	handle {
+		respond 404
+	}
+
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+		-Server
+	}
+}

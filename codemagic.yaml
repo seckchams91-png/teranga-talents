@@ -1,0 +1,54 @@
+# Compilation iOS de Teranga Talents sur Codemagic (Mac dans le cloud).
+# À configurer une fois dans Codemagic (aucun secret dans ce fichier) :
+#   - Teams > Integrations > App Store Connect : clé API nommée "teranga-asc"
+#   - Environment variables, groupe "teranga" :
+#       VITE_SUPABASE_URL, VITE_SUPABASE_ANON_KEY (valeurs publiques du site)
+#       APP_STORE_APPLE_ID (identifiant numérique de l'app dans App Store Connect)
+# Le résultat part directement sur TestFlight.
+workflows:
+  ios-release:
+    name: iOS – App Store
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    integrations:
+      app_store_connect: teranga-asc
+    environment:
+      groups:
+        - teranga
+      node: 20
+      xcode: latest
+      ios_signing:
+        distribution_type: app_store
+        bundle_identifier: pro.ttalent.mobile
+    scripts:
+      - name: Dépendances
+        script: |
+          npm ci
+          cd mobile && npm ci
+      - name: Variables publiques de l'application
+        script: |
+          printf 'VITE_SUPABASE_URL=%s\nVITE_SUPABASE_ANON_KEY=%s\n' \
+            "$VITE_SUPABASE_URL" "$VITE_SUPABASE_ANON_KEY" > mobile/.env.production.local
+      - name: Compilation web et synchronisation iOS
+        script: |
+          cd mobile
+          npm run build
+          npx cap sync ios
+      - name: Profils de signature
+        script: xcode-project use-profiles
+      - name: Numéro de version
+        script: |
+          cd mobile/ios/App
+          LATEST=$(app-store-connect get-latest-app-store-build-number "$APP_STORE_APPLE_ID" || echo 0)
+          agvtool new-version -all $((LATEST + 1))
+      - name: Compilation de l'IPA
+        script: |
+          xcode-project build-ipa \
+            --project mobile/ios/App/App.xcodeproj \
+            --scheme App
+    artifacts:
+      - build/ios/ipa/*.ipa
+    publishing:
+      app_store_connect:
+        auth: integration
+        submit_to_testflight: true

@@ -1,0 +1,15 @@
+/* Réglages propres à l'application installée (classe posée par native.ts). */
+
+/* Encoche / barre d'état iPhone : l'en-tête commence sous la zone système. */
+.native-ios body {
+  padding-top: env(safe-area-inset-top);
+}
+.native-ios .premium-header {
+  top: env(safe-area-inset-top);
+}
+
+/* Pas de surlignage gris au toucher, comme une application native. */
+.native-app a,
+.native-app button {
+  -webkit-tap-highlight-color: transparent;
+}

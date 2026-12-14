@@ -1,0 +1,15 @@
+[Unit]
+Description=Teranga Talents - conversion des videos envoyees
+After=docker.service network-online.target
+Wants=network-online.target
+
+[Service]
+User=ubuntu
+Environment=ENV_FILE=/home/ubuntu/supabase/.env
+ExecStart=/usr/bin/bash /home/ubuntu/deploy/video-worker.sh
+Restart=always
+RestartSec=10
+Nice=10
+
+[Install]
+WantedBy=multi-user.target

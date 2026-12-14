@@ -1,0 +1,21 @@
+# Copié dans ~/supabase et ajouté à COMPOSE_FILE par 02-install-supabase.sh.
+# Docker publie les ports en contournant le pare-feu ufw : on remplace
+# (!override) les ports de la configuration officielle pour ne les exposer
+# que sur 127.0.0.1. Seul Caddy (ports 80/443) est joignable depuis Internet.
+# Nécessite Docker Compose >= 2.24.4.
+services:
+  api-gw:
+    ports: !override
+      - "127.0.0.1:8000:8000"
+
+  supavisor:
+    ports: !override
+      - "127.0.0.1:5432:5432"
+      - "127.0.0.1:6543:6543"
+
+  # Envoi direct de vidéos depuis un téléphone : 300 Mo max par fichier
+  # (limite par bucket plus fine dans la migration 11).
+  storage:
+    environment:
+      FILE_SIZE_LIMIT: "314572800"
+      UPLOAD_FILE_SIZE_LIMIT: "314572800"
